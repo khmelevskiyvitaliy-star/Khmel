@@ -18,11 +18,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare the interactive book
+        run: |
+          test -f MIR_SOBak_PWA_READY.zip
+          mkdir -p public
+          unzip -q MIR_SOBak_PWA_READY.zip -d public
+          test -f public/index.html
+          test -f public/sections-data.js
       - uses: actions/configure-pages@v5
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: public
       - id: deployment
         uses: actions/deploy-pages@v4
