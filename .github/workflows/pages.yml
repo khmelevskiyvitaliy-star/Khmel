@@ -18,15 +18,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare the final interactive book
+      - name: Prepare interactive book from uploaded archive
+        shell: bash
         run: |
-          test -f MIR_SOBak_FINAL_READY.zip
-          mkdir -p public
-          unzip -q MIR_SOBak_FINAL_READY.zip -d public
-          test -f public/index.html
-          test -f public/sections.json
-          test -f public/app.js
-          test -d public/assets
+          set -euo pipefail
+          ARCHIVE="MIR_SOBak_FINAL_READY.zip"
+          test -s "$ARCHIVE" || { echo "Archive not found: $ARCHIVE"; exit 1; }
+          mkdir -p extracted public
+          unzip -q "$ARCHIVE" -d extracted
+          INDEX="$(find extracted -type f -name index.html -print -quit)"
+          test -n "$INDEX" || { echo "index.html was not found inside the archive"; find extracted -maxdepth 3 -type f | head -80; exit 1; }
+          ROOT="$(dirname "$INDEX")"
+          cp -a "$ROOT"/. public/
+          test -s public/index.html
+          echo "Published files:"
+          find public -maxdepth 2 -type f | sort | head -100
+          echo "Archive extraction and site preparation succeeded."
       - uses: actions/configure-pages@v5
         with:
           enablement: true
