@@ -22,7 +22,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="MIR_SOBak_FINAL_READY.zip"
+          ARCHIVE="MIR_SOBak_FINAL_BOOK_AUDIO_FIXED.zip"
           test -s "$ARCHIVE" || { echo "Archive not found: $ARCHIVE"; exit 1; }
           mkdir -p extracted public
           unzip -q "$ARCHIVE" -d extracted
